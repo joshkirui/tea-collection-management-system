@@ -75,17 +75,12 @@ $options = [
 ];
 
 try {
-    if ($driver === 'pgsql') {
-        $dsn = "pgsql:host={$host};port={$port};dbname={$name}";
-        if ($sslmode !== null && $sslmode !== '') {
-            $dsn .= ";sslmode={$sslmode}";
-        }
-        $pdo = new PDO($dsn, $user, $pass, $options);
-        $pdo->exec("SET NAMES 'UTF8'");
-    } else {
-        $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
-        $pdo = new PDO($dsn, $user, $pass, $options);
-    }
+    $pdo = new PDO($dsn, $user, $pass, $options);
+} catch (PDOException $e) {
+    error_log('DB connection failed: ' . $e->getMessage());   // <-- new line
+    http_response_code(500);
+    die('Database unavailable ...');
+}
 } catch (PDOException $e) {
     error_log('[TeaCMS] Database connection failed: ' . $e->getMessage());
 
