@@ -88,6 +88,7 @@ try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
     error_log('[TeaCMS] Database connection failed: ' . $e->getMessage());
+    error_log('[TeaCMS] DSN used: ' . $dsn . ' | user=' . $user);   // debug line, remove later
 
     http_response_code(500);
     $isLocal = !is_vercel();
