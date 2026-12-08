@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+vendor/
+.vercel/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data
+storage/logs/*
+storage/sessions/*
+!storage/logs/.gitkeep
+!storage/sessions/.gitkeep
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Editor files
+.idea/
+.vscode/
+*.swp
