@@ -67,6 +67,16 @@ if ($driver === 'pgsql' && ($sslmode === null || $sslmode === '')) {
     }
 }
 
+/* Build the DSN. */
+if ($driver === 'pgsql') {
+    $dsn = "pgsql:host={$host};port={$port};dbname={$name}";
+    if ($sslmode !== null && $sslmode !== '') {
+        $dsn .= ";sslmode={$sslmode}";
+    }
+} else {
+    $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
+}
+
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -76,11 +86,6 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
-} catch (PDOException $e) {
-    error_log('DB connection failed: ' . $e->getMessage());   // <-- new line
-    http_response_code(500);
-    die('Database unavailable ...');
-}
 } catch (PDOException $e) {
     error_log('[TeaCMS] Database connection failed: ' . $e->getMessage());
 
