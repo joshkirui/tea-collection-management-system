@@ -1,16 +1,6 @@
-# Files that should not be uploaded to Vercel
-.git/
-.github/
-.idea/
-.vscode/
-docs/
-node_modules/
-vendor/
-storage/logs/
-storage/sessions/
-*.log
-*.md
-*.sql
-.env
-.env.*
-!.env.example
+.git
+.gitignore
+.vscode
+node_modules
+database/*.sql
+README.md
