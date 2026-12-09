@@ -2,6 +2,8 @@
 node_modules/
 vendor/
 .vercel/
+__pycache__/
+*.pyc
 
 # Local configuration and secrets
 .env
