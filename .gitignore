@@ -25,6 +25,10 @@ assets/uploads/*
 .DS_Store
 Thumbs.db
 
+# Installer build artefacts (large, rebuild with installer\build_installer.ps1)
+dist/
+installer/build/
+
 # Editor files
 .idea/
 .vscode/

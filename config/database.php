@@ -80,7 +80,9 @@ if ($driver === 'pgsql') {
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES   => false,
+    // Native prepares are preferred. Set DB_EMULATE_PREPARES=1 when the host
+    // uses a transaction pooler that cannot keep server-side statements.
+    PDO::ATTR_EMULATE_PREPARES   => env('DB_EMULATE_PREPARES') === '1',
     PDO::ATTR_STRINGIFY_FETCHES  => false,
 ];
 
@@ -88,7 +90,6 @@ try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
     error_log('[TeaCMS] Database connection failed: ' . $e->getMessage());
-    error_log('[TeaCMS] DSN used: ' . $dsn . ' | user=' . $user);   // debug line, remove later
 
     http_response_code(500);
     $isLocal = !is_vercel();
@@ -104,7 +105,10 @@ try {
         . 'h1{font-size:1.35rem;color:#14532d;margin:0 0 12px}p{line-height:1.6}code{background:#eef6ee;padding:2px 6px;border-radius:4px}'
         . 'a{color:#15803d}</style></head><body><div class="box"><h1>Database unavailable</h1><p>'
         . htmlspecialchars($message, ENT_QUOTES, 'UTF-8')
-        . '</p><p>Read the <a href="' . htmlspecialchars(url('README.md'), ENT_QUOTES, 'UTF-8') . '">README</a> for setup instructions.</p>'
+        . '</p>'
+        . ($isLocal
+            ? '<p>Read the <a href="' . htmlspecialchars(url('README.md'), ENT_QUOTES, 'UTF-8') . '">README</a> for setup instructions.</p>'
+            : '<p>Add the required variables under <strong>Project Settings &rarr; Environment Variables</strong>, then redeploy.</p>')
         . '</div></body></html>';
     exit;
 }

@@ -93,29 +93,31 @@ if (is_post()) {
     }
 
     if (!$errors) {
-        $stmt = $pdo->prepare(
+        $newId = insert_returning_id(
+            $pdo,
             'INSERT INTO farmers (farmer_code, full_name, national_id, phone, gender, village, collection_center_id, date_registered, status, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $farmer['farmer_code'],
+                $farmer['full_name'],
+                $farmer['national_id'] !== '' ? $farmer['national_id'] : null,
+                $farmer['phone'] !== '' ? $farmer['phone'] : null,
+                $farmer['gender'] !== '' ? $farmer['gender'] : null,
+                $farmer['village'] !== '' ? $farmer['village'] : null,
+                $centerId,
+                $farmer['date_registered'],
+                $farmer['status'],
+                current_user()['id'],
+            ]
         );
-        $stmt->execute([
-            $farmer['farmer_code'],
-            $farmer['full_name'],
-            $farmer['national_id'] !== '' ? $farmer['national_id'] : null,
-            $farmer['phone'] !== '' ? $farmer['phone'] : null,
-            $farmer['gender'] !== '' ? $farmer['gender'] : null,
-            $farmer['village'] !== '' ? $farmer['village'] : null,
-            $centerId,
-            $farmer['date_registered'],
-            $farmer['status'],
-            current_user()['id'],
-        ]);
-        $newId = (int) $pdo->lastInsertId();
         log_activity('create', 'farmers', 'Registered farmer ' . $farmer['full_name'] . ' (' . $farmer['farmer_code'] . ')');
         set_flash('success', 'Farmer registered successfully.');
         redirect('farmers/view.php?id=' . $newId);
     }
 }
 
+$form_action = url('farmers/create.php');
+$is_edit = false;
 include __DIR__ . '/../includes/header.php';
 ?>
 <div class="page-head">

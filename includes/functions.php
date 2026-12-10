@@ -308,6 +308,24 @@ function log_activity(string $action, string $module, string $details = ''): voi
 /* ------------------------------------------------------------------
  |  Codes, balances and pagination
  * ------------------------------------------------------------------ */
+/**
+ * Execute an INSERT and return the generated primary key.
+ *
+ * MySQL/MariaDB expose it through PDO::lastInsertId(); PostgreSQL uses
+ * RETURNING id, which also works through connection poolers.
+ */
+function insert_returning_id(PDO $pdo, string $sql, array $params): int
+{
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql') {
+        $stmt = $pdo->prepare($sql . ' RETURNING id');
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return (int) $pdo->lastInsertId();
+}
+
 function next_code(string $table, string $column, string $prefix, int $pad = 4): string
 {
     global $pdo;

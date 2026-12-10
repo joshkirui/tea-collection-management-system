@@ -111,7 +111,7 @@ if (str_starts_with(str_replace('\\', '/', $file), str_replace('\\', '/', $rootR
 }
 
 /* Only PHP pages in the public module folders may execute. */
-$allowedTop = ['index.php', 'dashboard.php'];
+$allowedTop = ['index.php', 'login.php', 'dashboard.php'];
 $allowedDirs = ['auth', 'farmers', 'centers', 'collections', 'quality', 'deductions', 'payments', 'reports', 'users', 'logs', 'settings'];
 
 $relativeFile = str_replace('\\', '/', substr($file, strlen($rootReal) + 1));

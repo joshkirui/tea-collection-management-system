@@ -1,0 +1,58 @@
+THIRD-PARTY NOTICES
+===================
+
+Tea Collection Management System 1.0.0
+Copyright (c) 2026 Joshua Kipkoech
+
+The Windows installer and portable package bundle the following
+third-party programs so that the system can run without a separate web
+server installation.
+
+
+PHP 8.2
+-------
+Copyright (c) The PHP Group.
+License: PHP License 3.01.
+https://www.php.net/license/3_01.txt
+https://www.php.net/downloads
+The bundled runtime is the PHP 8.2 Windows build distributed with
+XAMPP. The PHP source code is available from https://www.php.net/.
+
+Enabled extensions: pdo_mysql, mbstring, openssl, fileinfo, curl.
+
+
+MariaDB 10.4
+------------
+Copyright (c) MariaDB Foundation and contributors.
+License: GNU General Public License version 2.
+https://mariadb.org/about/#license
+https://mariadb.org/download/
+The bundled database engine is the MariaDB 10.4 Windows build
+distributed with XAMPP. Corresponding source code is available from
+https://mariadb.org/download/ and https://github.com/MariaDB/server.
+
+MariaDB is started as a private, local-only process. It is not
+installed as a Windows service and does not listen on the network.
+
+
+Inno Setup
+----------
+The installer was produced with Inno Setup 6.
+Copyright (c) Jordan Russell.
+License: Inno Setup License (free to use, including commercial use).
+https://jrsoftware.org/isinfo.php
+
+
+Front-end libraries
+-------------------
+Bootstrap 5 and Chart.js are loaded from their public CDNs and are not
+redistributed inside this package. Both are MIT licensed.
+https://getbootstrap.com/
+https://www.chartjs.org/
+
+
+Application code
+----------------
+The application source code (PHP, SQL, CSS, JavaScript) is the academic
+project of Joshua Kipkoech and is included with the installation for
+transparency and maintenance.

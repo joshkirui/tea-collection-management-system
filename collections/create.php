@@ -97,24 +97,24 @@ if (is_post()) {
 
         try {
             $pdo->beginTransaction();
-            $stmt = $pdo->prepare(
+            $collectionId = insert_returning_id(
+                $pdo,
                 'INSERT INTO tea_collections (farmer_id, collection_center_id, collection_date, collection_time, quantity_kg, rate_per_kg, gross_amount, quality_grade, remarks, status, recorded_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $collection['farmer_id'],
+                    $centerId,
+                    $collection['collection_date'],
+                    $collection['collection_time'] !== '' ? $collection['collection_time'] : null,
+                    $quantity,
+                    $rate,
+                    $gross,
+                    $collection['quality_grade'] !== '' ? $collection['quality_grade'] : null,
+                    $collection['remarks'] !== '' ? $collection['remarks'] : null,
+                    'pending',
+                    current_user()['id'],
+                ]
             );
-            $stmt->execute([
-                $collection['farmer_id'],
-                $centerId,
-                $collection['collection_date'],
-                $collection['collection_time'] !== '' ? $collection['collection_time'] : null,
-                $quantity,
-                $rate,
-                $gross,
-                $collection['quality_grade'] !== '' ? $collection['quality_grade'] : null,
-                $collection['remarks'] !== '' ? $collection['remarks'] : null,
-                'pending',
-                current_user()['id'],
-            ]);
-            $collectionId = (int) $pdo->lastInsertId();
 
             $stmt = $pdo->prepare(
                 "INSERT INTO tea_quality (collection_id, farmer_id, quality_status, grade, inspection_date)

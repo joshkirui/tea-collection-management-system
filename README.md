@@ -150,6 +150,33 @@ http://localhost/tea_collection/login.php
 
 > Change this password immediately from the user menu → **Change password**.
 
+### 4.8 One-click Windows installer (no XAMPP required)
+
+For a Windows demonstration machine that should not need XAMPP, WAMP, Composer or an
+internet connection, build the portable installer:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build_installer.ps1
+```
+
+Build requirements: XAMPP (default `C:\xampp`), Inno Setup 6, 7-Zip and the .NET
+Framework 4.x C# compiler (`csc.exe`, included with Windows 10/11).
+
+The build produces three files in `dist/` (ignored by Git):
+
+| File | Purpose |
+| --- | --- |
+| `TeaCollectionSystem-Setup-1.0.0.exe` | Per-user installer (no administrator rights) with desktop and Start Menu shortcuts |
+| `TeaCollectionSystem-Portable-1.0.0.zip` | Unzip anywhere and double-click `TeaCollectionSystem.exe` |
+| `TeaCollectionSystem-Source-1.0.0.zip` | Source code, SQL schemas and documentation |
+
+The installer bundles its own PHP 8.2 runtime and MariaDB 10.4 engine. It does not use
+Apache: the launcher starts MariaDB and the PHP built-in web server on free loopback
+ports (`127.0.0.1`, starting at MySQL 3307 and HTTP 8080), then opens the browser.
+`StopTeaCollectionSystem.exe` (Start Menu) shuts both services down. The installer is
+unsigned, so Windows SmartScreen may show a warning; choose **More info > Run anyway**.
+Uninstalling removes the application and its local database after a confirmation prompt.
+
 ---
 
 ## 5. Using the system
@@ -187,7 +214,12 @@ An amount greater than the calculated net payable is rejected, preventing overpa
 ### 6.2 Import the repository
 1. Push this repository to GitHub.
 2. In Vercel, choose **Add New → Project** and import the repository.
-3. Vercel detects `vercel.json` and uses the `vercel-php@0.9.0` runtime.
+3. Vercel detects `vercel.json` and uses the `vercel-php@0.9.0` runtime (PHP 8.5).
+
+> `vercel-php` is a community-maintained runtime, not an official Vercel runtime. The
+> configuration in this repository is pinned to `0.9.0`, which provides `pdo_pgsql`.
+> If you prefer an officially supported setup, deploy the same code as a container
+> image running PHP-FPM/Apache; the application itself does not depend on Vercel.
 
 ### 6.3 Environment variables
 Add these in **Project Settings → Environment Variables**:
@@ -195,21 +227,41 @@ Add these in **Project Settings → Environment Variables**:
 | Variable | Example |
 | --- | --- |
 | `DB_DRIVER` | `pgsql` |
-| `DB_HOST` | `db.xxxx.supabase.co` |
-| `DB_PORT` | `5432` |
+| `DB_HOST` | `aws-0-<region>.pooler.supabase.com` |
+| `DB_PORT` | `5432` (session pooler) |
 | `DB_NAME` | `postgres` |
-| `DB_USER` | `postgres` |
+| `DB_USER` | `postgres.<project-ref>` |
 | `DB_PASS` | your database password |
 | `DB_SSLMODE` | `require` |
 | `APP_TIMEZONE` | `Africa/Nairobi` |
 
 `DATABASE_URL` may be used instead of the individual `DB_*` values.
 
+For Supabase, copy the connection details from **Project Settings -> Database**. On
+Vercel use the **session pooler** (host `*.pooler.supabase.com`, port `5432`): it is
+IPv4-reachable from serverless functions and supports prepared statements. The
+transaction pooler (port `6543`) can reject prepared statements; set
+`DB_EMULATE_PREPARES=1` if you need to use it. The direct host
+`db.<ref>.supabase.co` is IPv6-only for many projects and may not be reachable from
+Vercel.
+
 ### 6.4 Serverless notes
-- Sessions are stored in `/tmp/tea_sessions`, which is fine for Vercel's serverless model.
-- The filesystem is read-only apart from `/tmp`. Logo uploads are therefore best done when running on XAMPP or another writable host; on Vercel, leave the logo empty or use a hosted image path.
+- PHP 8.5 is supplied by the runtime; the code base also runs on PHP 8.2+ (used by the Windows package).
+- Sessions are stored in `/tmp/tea_sessions`. Vercel may start a fresh function instance at any time, so an idle session can be dropped and you may be asked to sign in again. That is normal for a serverless demo; use a PHP host with a persistent filesystem (or a shared session store) for a long-running deployment.
+- The filesystem is read-only apart from `/tmp`. Logo uploads are therefore best done when running on XAMPP or another writable host; on Vercel, leave the logo empty or use a hosted image path. The settings page reports this cleanly instead of crashing.
 - The router (`api/index.php`) serves public PHP pages and `assets/`, while blocking `config/`, `includes/`, `database/`, `storage/`, `docs/` and dotfiles.
 - The database is the only persistent state on Vercel.
+- `.vercelignore` keeps the installer, build output, database dumps, documents and local secrets out of the deployment.
+
+### 6.5 Verify the deployment
+1. Open `https://your-project.vercel.app/login.php`; the sign-in page and green styling must load.
+2. Sign in with `admin` / `Admin@123`, then open **Farmers**, record a test farmer and delete it.
+3. Open **Dashboard**, **Collections**, **Payments**, **Reports** and **Settings** to confirm each module loads.
+4. If a **Database unavailable** page appears, re-check the `DB_*` variables and redeploy.
+5. If the page works but CSS is missing, confirm `/assets/css/style.css` returns `200` and not `404`.
+
+All write operations use the same PDO layer on MySQL and PostgreSQL, including the
+generated record IDs (MySQL `lastInsertId` / PostgreSQL `RETURNING id`).
 
 ---
 

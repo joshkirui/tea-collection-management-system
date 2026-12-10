@@ -89,27 +89,27 @@ if (is_post()) {
 
         try {
             $pdo->beginTransaction();
-            $stmt = $pdo->prepare(
+            $paymentId = insert_returning_id(
+                $pdo,
                 'INSERT INTO payments (farmer_id, period_start, period_end, total_kg, gross_amount, total_deductions, net_payable, amount_paid, balance, payment_date, method, reference, notes, recorded_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    (int) $selectedFarmer['id'],
+                    $form['period_start'],
+                    $form['period_end'],
+                    round($preview['kgs'], 2),
+                    round($preview['gross'], 2),
+                    round($preview['deduction_total'], 2),
+                    round($preview['net_payable'], 2),
+                    $amount,
+                    $balance,
+                    $form['payment_date'],
+                    $form['method'],
+                    $form['reference'] !== '' ? $form['reference'] : null,
+                    $form['notes'] !== '' ? $form['notes'] : null,
+                    current_user()['id'],
+                ]
             );
-            $stmt->execute([
-                (int) $selectedFarmer['id'],
-                $form['period_start'],
-                $form['period_end'],
-                round($preview['kgs'], 2),
-                round($preview['gross'], 2),
-                round($preview['deduction_total'], 2),
-                round($preview['net_payable'], 2),
-                $amount,
-                $balance,
-                $form['payment_date'],
-                $form['method'],
-                $form['reference'] !== '' ? $form['reference'] : null,
-                $form['notes'] !== '' ? $form['notes'] : null,
-                current_user()['id'],
-            ]);
-            $paymentId = (int) $pdo->lastInsertId();
 
             $stmt = $pdo->prepare(
                 'UPDATE deductions SET payment_id = ?, updated_at = CURRENT_TIMESTAMP
